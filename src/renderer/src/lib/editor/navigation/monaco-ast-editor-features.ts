@@ -6,10 +6,7 @@ import {
 } from './navigation-worker-client'
 import { isCursorLikelyInJsxTagName } from './ast-editor-queries'
 import { createTimedLruCache } from './definition-candidate-ranking'
-import {
-  resolveGrammarForFile,
-  SUPPORTED_NAVIGATION_MONACO_LANGUAGES
-} from './language-grammar-registry'
+import { resolveGrammarForFile, NAVIGATION_LANGUAGE_SELECTOR } from './language-grammar-registry'
 import { getNavigationModelContext } from './monaco-navigation-context'
 import { getNavigationModelInstanceId } from './monaco-navigation-preview-models'
 import { MAX_REFERENCES_PER_FILE } from './tree-sitter-document-queries'
@@ -45,7 +42,7 @@ function positionInsideHighlight(
 
 /** Registers AST-based Document Highlights (all 12 languages) and Linked JSX/TSX Tag Editing. */
 export function registerAstEditorFeatures(monaco: typeof Monaco): Monaco.IDisposable[] {
-  const languages = [...SUPPORTED_NAVIGATION_MONACO_LANGUAGES]
+  const languages = [...NAVIGATION_LANGUAGE_SELECTOR]
 
   const highlightDisposable = monaco.languages.registerDocumentHighlightProvider(languages, {
     async provideDocumentHighlights(model, position, token) {
