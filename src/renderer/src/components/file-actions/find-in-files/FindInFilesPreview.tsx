@@ -108,9 +108,9 @@ export default function FindInFilesPreview({
       stopListening()
       void buffers.flush(preview.filePath)
     }
-    // Why filePath only: a kept buffer holds the edits, so a reload of the same file must not replace it.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewEditor, buffers, preview.filePath])
+    // Why this may rerun for the same file: acquire returns the kept buffer, and Monaco ignores
+    // setModel with the model it already shows, so edits and the caret survive.
+  }, [previewEditor, buffers, preview])
 
   useEffect(
     () => applyModelLanguage([model], language, preview.filePath),

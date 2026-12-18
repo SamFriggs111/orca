@@ -15,7 +15,7 @@ import {
 import { cn } from '@/lib/class-names'
 import type { FindInFilesDraft } from './find-in-files-draft'
 import type { FindInFilesPreviewBuffers } from './find-in-files-preview-buffers'
-import type { FindInFilesRow } from './find-in-files-rows'
+import { rowFilePath, rowRelativePath, type FindInFilesRow } from './find-in-files-rows'
 import type { FindInFilesPreviewState } from './use-find-in-files-preview'
 import { FindInFilesResultsList, findInFilesOptionId } from './FindInFilesResultsList'
 
@@ -34,6 +34,8 @@ export type FindInFilesViewProps = {
   loading: boolean
   /** A scan has answered the current query, so an empty list means no matches. */
   settled: boolean
+  /** How many of the rows are files matched by name; they lead the list. */
+  fileRowCount: number
   error: string | null
   preview: FindInFilesPreviewState
   previewBuffers: FindInFilesPreviewBuffers
@@ -64,6 +66,7 @@ export function FindInFilesView({
   truncated,
   loading,
   settled,
+  fileRowCount,
   error,
   preview,
   previewBuffers,
@@ -79,10 +82,11 @@ export function FindInFilesView({
   const isMac = navigator.userAgent.includes('Mac')
   const selectedRow = rows[selectedIndex] ?? null
   const hasRows = rows.length > 0
-  // Why: rows of the previous query stay up while the next scan runs, and must not be opened as its answer.
+  // Why: text rows of the previous query stay up while the next scan runs, and must not be opened as
+  // its answer. File rows are ranked in step with typing, so they are always current.
   const rowsAreCurrent = settled
   const openIndex = (index: number): void => {
-    if (rowsAreCurrent) {
+    if (rowsAreCurrent || rows[index]?.kind === 'file') {
       onOpenIndex(index)
     } else {
       onOpenWhenSettled()
@@ -136,20 +140,29 @@ export function FindInFilesView({
     }
   }
 
-  const summary = !hasRows
-    ? ''
-    : truncated
-      ? t('findInFiles.summaryTruncated', '{{count}}+ matches', { count: totalMatches })
-      : t('findInFiles.summary', '{{matches}} in {{files}}', {
-          matches: t('findInFiles.matchCount', '{{count}} matches', {
-            count: totalMatches,
-            defaultValue_one: '{{count}} match'
-          }),
-          files: t('findInFiles.fileCount', '{{count}} files', {
-            count: fileCount,
-            defaultValue_one: '{{count}} file'
+  const textSummary =
+    totalMatches === 0
+      ? ''
+      : truncated
+        ? t('findInFiles.summaryTruncated', '{{count}}+ matches', { count: totalMatches })
+        : t('findInFiles.summary', '{{matches}} in {{files}}', {
+            matches: t('findInFiles.matchCount', '{{count}} matches', {
+              count: totalMatches,
+              defaultValue_one: '{{count}} match'
+            }),
+            files: t('findInFiles.fileCount', '{{count}} files', {
+              count: fileCount,
+              defaultValue_one: '{{count}} file'
+            })
           })
+  const fileSummary =
+    fileRowCount === 0
+      ? ''
+      : t('findInFiles.fileNameCount', '{{count}} file names', {
+          count: fileRowCount,
+          defaultValue_one: '{{count}} file name'
         })
+  const summary = [fileSummary, textSummary].filter(Boolean).join(' · ')
 
   const emptyMessage = error
     ? null
@@ -159,11 +172,11 @@ export function FindInFilesView({
         ? t('findInFiles.noMatches', 'No matches')
         : t('findInFiles.prompt', 'Type to search the files in this workspace')
 
-  const selectedPath = selectedRow ? splitTrailingSegment(selectedRow.file.relativePath) : null
+  const selectedPath = selectedRow ? splitTrailingSegment(rowRelativePath(selectedRow)) : null
   const previewMatch =
-    selectedRow &&
+    selectedRow?.kind === 'match' &&
     preview.status === 'ready' &&
-    preview.document.filePath === selectedRow.file.filePath
+    preview.document.filePath === rowFilePath(selectedRow)
       ? selectedRow.match
       : null
 
@@ -258,7 +271,8 @@ export function FindInFilesView({
             label={t('findInFiles.resultsLabel', 'Matches')}
             rows={rows}
             selectedIndex={selectedIndex}
-            className={cn('min-h-0 flex-1', !rowsAreCurrent && 'opacity-60')}
+            dimMatchRows={!rowsAreCurrent}
+            className="min-h-0 flex-1"
             onSelect={onSelectIndex}
             onOpen={openIndex}
             onFocusQuery={() => inputRef.current?.focus()}
@@ -273,7 +287,7 @@ export function FindInFilesView({
         {selectedRow && selectedPath ? (
           <div className="flex items-center gap-2 px-3 py-1.5 text-xs">
             <FileTypeIcon
-              filePath={selectedRow.file.relativePath}
+              filePath={rowRelativePath(selectedRow)}
               className="size-3.5 shrink-0 text-muted-foreground"
             />
             <span className="shrink-0 font-medium text-foreground">{selectedPath.filename}</span>

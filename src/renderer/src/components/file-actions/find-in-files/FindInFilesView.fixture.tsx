@@ -106,6 +106,7 @@ function view(overrides: Partial<FindInFilesViewProps> = {}): React.JSX.Element 
         truncated={false}
         loading={false}
         settled
+        fileRowCount={0}
         error={null}
         preview={READY_PREVIEW}
         previewBuffers={PREVIEW_BUFFERS}

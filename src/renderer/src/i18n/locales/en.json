@@ -35877,6 +35877,8 @@
       "saveConflict": "{{file}} changed on disk. Preview edits were not saved.",
       "saveFailed": "Could not save {{file}}",
       "conflicted": "This file changed outside the preview. Reopen Find in Files to edit it."
-    }
+    },
+    "fileNameCount_one": "{{count}} file name",
+    "fileNameCount_other": "{{count}} file names"
   }
 }

@@ -44,6 +44,19 @@ const IDLE_STATE: FindInFilesSearchState = {
   loading: false
 }
 
+/** The route to a workspace's files, for rows and previews that exist before any text scan answers. */
+export function createFindInFilesOwner(
+  worktreeId: string,
+  rootPath: string
+): FileSearchResultOwner {
+  const appState = useAppStore.getState()
+  return createFileSearchResultOwner(
+    worktreeId,
+    runtimeEnvironmentIdOrLocalUnlessTwin(appState, worktreeId),
+    { rootPath, executionHostId: getExecutionHostIdForWorktree(appState, worktreeId) }
+  )
+}
+
 export function useFindInFilesSearch({
   enabled,
   worktreeId,
@@ -88,11 +101,8 @@ export function useFindInFilesSearch({
       })
       return
     }
-    const runtimeEnvironmentId = runtimeEnvironmentIdOrLocalUnlessTwin(appState, worktreeId)
-    const resultOwner = createFileSearchResultOwner(worktreeId, runtimeEnvironmentId, {
-      rootPath,
-      executionHostId: getExecutionHostIdForWorktree(appState, worktreeId)
-    })
+    const resultOwner = createFindInFilesOwner(worktreeId, rootPath)
+    const runtimeEnvironmentId = resultOwner.runtimeEnvironmentId
     const controller = new AbortController()
     setState((current) => ({ ...current, loading: true }))
     const timer = window.setTimeout(() => {

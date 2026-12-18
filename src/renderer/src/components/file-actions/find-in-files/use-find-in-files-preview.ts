@@ -7,7 +7,6 @@ import { getConnectionId } from '@/lib/workspace/ownership/connection-context'
 import type { FileSearchResultOwner } from '@/lib/files/search/file-search-result-owner'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import type { FindInFilesPreviewSource } from './find-in-files-preview-buffers'
-import type { FindInFilesRow } from './find-in-files-rows'
 
 const PREVIEW_READ_DELAY_MS = 60
 const MAX_CACHED_FILES = 12
@@ -25,11 +24,11 @@ type CachedFile = { document: FindInFilesPreviewDocument } | { unavailable: stri
 export function useFindInFilesPreview({
   enabled,
   resultOwner,
-  row
+  target
 }: {
   enabled: boolean
   resultOwner: FileSearchResultOwner | null
-  row: FindInFilesRow | null
+  target: { filePath: string; relativePath: string } | null
 }): {
   preview: FindInFilesPreviewState
   /** Keeps a later reselection of the file on what the preview last wrote. */
@@ -37,8 +36,8 @@ export function useFindInFilesPreview({
 } {
   const [state, setState] = useState<FindInFilesPreviewState>({ status: 'empty' })
   const cacheRef = useRef(new Map<string, CachedFile>())
-  const filePath = row?.file.filePath ?? null
-  const relativePath = row?.file.relativePath ?? null
+  const filePath = target?.filePath ?? null
+  const relativePath = target?.relativePath ?? null
 
   useEffect(() => {
     if (!enabled) {

@@ -84,7 +84,8 @@ Open terminals, tabs and automations are not copied. You may need to sign in to 
 ### Find in Files
 
 - `Cmd+Shift+F` opens the overlay. Selected text in an editor or terminal becomes the query. A folder selected in the file explorer becomes the file mask.
-- Type to search. The buttons in the search field switch match case, whole word and regular expression. The file mask accepts patterns such as `*.rb` or `app/**`.
+- Type to search. Files whose name fuzzily matches come first, so `seltak` finds `app/models/selling/task.rb`, with the matched letters highlighted. Lines that contain the text follow.
+- The buttons in the search field switch match case, whole word and regular expression for the text search. The file mask accepts patterns such as `*.rb` or `app/**`.
 - `Up` and `Down` move through the results. `Enter` opens the selected match in an editor tab. `Esc` closes.
 - The preview under the results is a real editor. Click into it to edit. Edits are saved automatically, and immediately when you move to another result or close the overlay. Click a result to give the arrow keys back to the list.
 - `Cmd+Enter` sends the search to the sidebar search.
@@ -122,6 +123,7 @@ Your installed Orca is unaffected.
 ## Known limits
 
 - Tested on Apple silicon macOS only. Linux, Windows, SSH workspaces and plain folder workspaces have not been tried with these changes.
+- File name matches are hidden while a file mask or regular expression is set, and on SSH workspaces they are limited to what the remote host's own file search returns.
 - Find in Files shows at most 1,000 matches, and the results list does not refresh after you edit in the preview until you change the query.
 - Edits made in the preview do not apply Orca's on-save options (format on save, final newline, line endings).
 - New text in these features is in English only.

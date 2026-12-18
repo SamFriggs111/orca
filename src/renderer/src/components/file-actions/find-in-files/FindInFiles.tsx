@@ -6,6 +6,8 @@ import { useModalReturnFocus } from '@/lib/pane-manager/pane-focus/useModalRetur
 import { canRevealRightSidebar } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { openMatchResult } from '@/components/right-sidebar/file-explorer/content-search/search-match-open'
 import { appStoreActions } from '@/store/actions'
+import { toast } from 'sonner'
+import { openQuickOpenFile } from '@/components/file-actions/quick-open/quick-open-file-navigation'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import {
@@ -14,10 +16,11 @@ import {
   type FindInFilesDraft
 } from './find-in-files-draft'
 import { FindInFilesPreviewBuffers } from './find-in-files-preview-buffers'
-import { flattenFindInFilesResult } from './find-in-files-rows'
+import { flattenFindInFilesResult, rowFilePath, rowRelativePath } from './find-in-files-rows'
 import { FindInFilesView } from './FindInFilesView'
 import { useFindInFilesPreview } from './use-find-in-files-preview'
-import { useFindInFilesSearch } from './use-find-in-files-search'
+import { useFindInFilesFileMatches } from './use-find-in-files-file-matches'
+import { createFindInFilesOwner, useFindInFilesSearch } from './use-find-in-files-search'
 import { useFindInFilesSize } from './use-find-in-files-size'
 import { FindInFilesResizeHandles } from './FindInFilesResizeHandles'
 
@@ -95,7 +98,22 @@ function FindInFilesContent({ visible }: { visible: boolean }): React.JSX.Elemen
     rootPath,
     draft
   })
-  const rows = useMemo(() => flattenFindInFilesResult(search.result), [search.result])
+  // Why: a file mask or a regular expression is a text search of chosen files, not a hunt for a file.
+  const fileMatches = useFindInFilesFileMatches({
+    enabled: visible && !draft.useRegex && draft.fileMask.trim() === '',
+    worktreeId: activeWorktreeId,
+    rootPath,
+    query: draft.query
+  })
+  const rows = useMemo(
+    () => [...fileMatches.rows, ...flattenFindInFilesResult(search.result)],
+    [fileMatches.rows, search.result]
+  )
+  const workspaceOwner = useMemo(
+    () =>
+      activeWorktreeId && rootPath ? createFindInFilesOwner(activeWorktreeId, rootPath) : null,
+    [activeWorktreeId, rootPath]
+  )
   const selectedIndex = useMemo(() => {
     if (rows.length === 0) {
       return -1
@@ -104,10 +122,17 @@ function FindInFilesContent({ visible }: { visible: boolean }): React.JSX.Elemen
     return index === -1 ? 0 : index
   }, [rows, selectedKey])
   const selectedRow = rows[selectedIndex] ?? null
+  const previewTarget = useMemo(
+    () =>
+      selectedRow
+        ? { filePath: rowFilePath(selectedRow), relativePath: rowRelativePath(selectedRow) }
+        : null,
+    [selectedRow]
+  )
   const { preview, rememberContent } = useFindInFilesPreview({
     enabled: visible,
-    resultOwner: search.resultOwner,
-    row: selectedRow
+    resultOwner: workspaceOwner,
+    target: previewTarget
   })
   const [previewBuffers] = useState(() => new FindInFilesPreviewBuffers())
   useEffect(() => {
@@ -136,14 +161,29 @@ function FindInFilesContent({ visible }: { visible: boolean }): React.JSX.Elemen
   const handleOpenIndex = useCallback(
     (index: number) => {
       const row = rows[index]
-      if (!row || !search.resultOwner) {
+      if (!row || !activeWorktreeId || !rootPath) {
         return
       }
       const resultOwner = search.resultOwner
+      if (row.kind === 'match' && !resultOwner) {
+        return
+      }
+      const query = draft.query.trim()
       skipReturnFocus()
       closeModal()
       // Why: the tab reads from disk, so preview edits are written before it opens.
-      void previewBuffers.flush().then(() =>
+      void previewBuffers.flush().then(() => {
+        if (row.kind === 'file') {
+          return openQuickOpenFile(
+            row.relativePath,
+            activeWorktreeId,
+            rootPath,
+            { pathQuery: query },
+            query
+          ).catch((error: unknown) => {
+            toast.error(error instanceof Error ? error.message : String(error))
+          })
+        }
         openMatchResult({
           resultOwner,
           fileResult: row.file,
@@ -154,9 +194,19 @@ function FindInFilesContent({ visible }: { visible: boolean }): React.JSX.Elemen
           revealRafRef: revealFrame,
           revealInnerRafRef: revealInnerFrame
         })
-      )
+        return undefined
+      })
     },
-    [closeModal, previewBuffers, rows, search.resultOwner, skipReturnFocus]
+    [
+      activeWorktreeId,
+      closeModal,
+      draft.query,
+      previewBuffers,
+      rootPath,
+      rows,
+      search.resultOwner,
+      skipReturnFocus
+    ]
   )
 
   const settled = !search.loading && search.settledQuery === draft.query && draft.query !== ''
@@ -224,6 +274,7 @@ function FindInFilesContent({ visible }: { visible: boolean }): React.JSX.Elemen
             truncated={search.result?.truncated ?? false}
             loading={search.loading}
             settled={settled}
+            fileRowCount={fileMatches.rows.length}
             error={search.error}
             preview={preview}
             previewBuffers={previewBuffers}

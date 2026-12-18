@@ -3384,6 +3384,8 @@
   "findInFiles": {
     "fileCount_one": "{{count}} file",
     "fileCount_other": "{{count}} files",
+    "fileNameCount_one": "{{count}} file name",
+    "fileNameCount_other": "{{count}} file names",
     "matchCount_one": "{{count}} match",
     "matchCount_other": "{{count}} matches"
   },
