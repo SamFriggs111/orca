@@ -19,6 +19,7 @@ import { MarkdownDefaultViewSetting } from './MarkdownDefaultViewSetting'
 import { DiffFileEncodingSettings } from './DiffFileEncodingSettings'
 import { DiffShowWhitespaceSetting } from './DiffShowWhitespaceSetting'
 import { EditorWordWrapSetting } from './EditorWordWrapSetting'
+import { FindInFilesOverlaySetting } from './FindInFilesOverlaySetting'
 import { EditorKeybindingsSetting } from './EditorKeybindingsSetting'
 import { EditorJsonSchemasSetting } from './EditorJsonSchemasSetting'
 import { EditorFontFamilySetting } from './EditorFontFamilySetting'
@@ -208,6 +209,7 @@ export function GeneralEditorSettingsSection({
             onChange={() => updateSettings({ editorInlineBlame: !settings.editorInlineBlame })}
           />
         </SearchableSetting>
+        <FindInFilesOverlaySetting settings={settings} updateSettings={updateSettings} />
       </SettingsGroup>
       <SettingsGroup title={t('settings.general.editorGroups.diffs', 'Diffs')}>
         <SearchableSetting

@@ -2033,7 +2033,13 @@
         "keywordRunOn": "run on",
         "keywordSsh": "ssh",
         "keywordServer": "server"
-      }
+      },
+      "findInFilesOverlayTitle": "Find in Files overlay",
+      "findInFilesOverlayDescription": "The search shortcut opens an overlay with a preview of each match. When off, it opens the sidebar search.",
+      "findInFilesOverlayKeywordSearch": "search",
+      "findInFilesOverlayKeywordFind": "find",
+      "findInFilesOverlayKeywordPreview": "preview",
+      "findInFilesOverlayKeywordSidebar": "sidebar"
     },
     "openInApp": {
       "preset": {
@@ -35846,5 +35852,31 @@
   "forms": {
     "required": "This field is required.",
     "port": "Enter a port from 1 to 65535."
+  },
+  "findInFiles": {
+    "title": "Find in Files",
+    "description": "Search file contents and preview each match",
+    "summaryTruncated": "{{count}}+ matches",
+    "summary": "{{matches}} in {{files}}",
+    "matchCount_one": "{{count}} match",
+    "matchCount_other": "{{count}} matches",
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files",
+    "searching": "Searching…",
+    "noMatches": "No matches",
+    "prompt": "Type to search the files in this workspace",
+    "fileMask": "File mask",
+    "queryLabel": "Text to find",
+    "resultsLabel": "Matches",
+    "openInSidebar": "Open in sidebar",
+    "preview": {
+      "binary": "No preview for binary files",
+      "failed": "Could not load the preview",
+      "unsavedTab": "This file has unsaved changes in a tab. Edit it there.",
+      "saveBlockedByTab": "{{file}} has unsaved changes in a tab. Preview edits were not saved.",
+      "saveConflict": "{{file}} changed on disk. Preview edits were not saved.",
+      "saveFailed": "Could not save {{file}}",
+      "conflicted": "This file changed outside the preview. Reopen Find in Files to edit it."
+    }
   }
 }

@@ -56,6 +56,7 @@ import {
   DictationController,
   FeatureTipsModal,
   FeatureWallModal,
+  FindInFiles,
   FloatingTerminalPanel,
   NativeChatAccountUsageDialog,
   NodeDistMirrorDialog,
@@ -226,6 +227,11 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         {mountedLazyModalIds.has('quick-open') ? (
           <ModalBoundary boundaryId="modal.quick-open" resetKey={activeModal === 'quick-open'}>
             <QuickOpen />
+          </ModalBoundary>
+        ) : null}
+        {mountedLazyModalIds.has('find-in-files') ? (
+          <ModalBoundary boundaryId="modal.find-files" resetKey={activeModal === 'find-in-files'}>
+            <FindInFiles />
           </ModalBoundary>
         ) : null}
         {mountedLazyModalIds.has('setup-guide') ? (

@@ -2,6 +2,9 @@ import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { withTerminalWebglPrime } from '@/lib/pane-manager/terminal-rendering/terminal-webgl-chunk-prime'
 
 export const QuickOpen = lazy(() => import('../../components/file-actions/quick-open/QuickOpen'))
+export const FindInFiles = lazy(
+  () => import('../../components/file-actions/find-in-files/FindInFiles')
+)
 export const WorkspaceCleanupDialog = lazy(
   () => import('../../components/workspace-cleanup/WorkspaceCleanupDialog')
 )

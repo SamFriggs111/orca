@@ -13,6 +13,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { WorktreeOpenInMenuItems } from '@/components/sidebar/workspace-actions/open/WorktreeOpenInMenu'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
+import { isFindInFilesOverlayEnabled } from '@/components/file-actions/find-in-files/find-in-files-command'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { cn } from '@/lib/class-names'
 
@@ -83,9 +85,12 @@ export function FileExplorerToolbar({
   const toggleDotfilesShortcut = useOptionalShortcutLabel('fileExplorer.toggleDotfiles')
   const panelSearchShortcut = useOptionalShortcutLabel('page.search')
   const globalSearchShortcut = useOptionalShortcutLabel('sidebar.search.toggle')
-  const searchShortcuts = [panelSearchShortcut, globalSearchShortcut].filter(
-    (label, index, all): label is string => Boolean(label) && all.indexOf(label) === index
-  )
+  // Why: with the overlay on, that shortcut no longer lands in this field.
+  const overlayOwnsShortcut = useAppStoreKey('settings', isFindInFilesOverlayEnabled)
+  const searchShortcuts = [
+    panelSearchShortcut,
+    overlayOwnsShortcut ? null : globalSearchShortcut
+  ].filter((label, index, all): label is string => Boolean(label) && all.indexOf(label) === index)
   const searchLabel = t('auto.components.right.sidebar.SearchQueryRow.queryLabel', 'Search files')
   return (
     <div data-explorer-toolbar="" className="flex h-7 min-h-7 items-center gap-1.5 px-2">

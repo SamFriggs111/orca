@@ -15,7 +15,7 @@ import { assertBundledRipgrepRootDistroRunning } from '../../../ripgrep/bundled-
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 
-const VALID_SEARCH_LANES = new Set(['sidebar', 'navigation', 'quick-open'])
+const VALID_SEARCH_LANES = new Set(['sidebar', 'navigation', 'quick-open', 'find-in-files'])
 
 export function registerFilesystemContentSearchHandler(
   context: FilesystemHandlerContext,

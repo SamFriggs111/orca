@@ -20,7 +20,7 @@ export type SearchResult = {
   truncated: boolean
 }
 
-export type SearchLane = 'sidebar' | 'navigation' | 'quick-open'
+export type SearchLane = 'sidebar' | 'navigation' | 'quick-open' | 'find-in-files'
 
 export type SearchOptions = {
   query: string

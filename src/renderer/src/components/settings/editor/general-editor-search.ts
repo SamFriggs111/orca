@@ -161,6 +161,19 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
       ...translateSearchKeyword('settings.general.inlineBlameKeywordAnnotation', 'annotation')
     ]
   }),
+  generalSetting(GENERAL_SETTING_ANCHORS.findInFilesOverlay, {
+    title: translate('settings.general.findInFilesOverlayTitle', 'Find in Files overlay'),
+    description: translate(
+      'settings.general.findInFilesOverlayDescription',
+      'The search shortcut opens an overlay with a preview of each match. When off, it opens the sidebar search.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('settings.general.findInFilesOverlayKeywordSearch', 'search'),
+      ...translateSearchKeyword('settings.general.findInFilesOverlayKeywordFind', 'find'),
+      ...translateSearchKeyword('settings.general.findInFilesOverlayKeywordPreview', 'preview'),
+      ...translateSearchKeyword('settings.general.findInFilesOverlayKeywordSidebar', 'sidebar')
+    ]
+  }),
   generalSetting(GENERAL_SETTING_ANCHORS.markdownView, {
     title: translate('auto.components.settings.general.search.0f9304f821', 'Default Markdown view'),
     description: translate(

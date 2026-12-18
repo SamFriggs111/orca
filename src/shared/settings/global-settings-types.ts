@@ -79,6 +79,8 @@ export type GlobalSettings = GlobalSettingsBase & {
   editorMinimapEnabled: boolean
   /** Inline git blame after the cursor line; the status-bar item is separate. */
   editorInlineBlame: boolean
+  /** The search shortcut opens the Find in Files overlay; off sends it to the sidebar search. On when unset. */
+  findInFilesOverlay?: boolean
   /** Defaults on for profiles saved before file-editor wrapping became configurable. */
   editorWordWrap?: boolean
   /** Fetch remote JSON schemas and SchemaStore filename mappings for JSON/JSONC validation. */

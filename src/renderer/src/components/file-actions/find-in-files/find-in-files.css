@@ -1,0 +1,8 @@
+.find-in-files-preview-line {
+  background-color: color-mix(in srgb, var(--ring) 15%, transparent);
+}
+
+.find-in-files-preview-match {
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--annotation-highlight) 45%, transparent);
+}

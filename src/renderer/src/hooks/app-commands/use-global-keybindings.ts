@@ -39,6 +39,7 @@ import {
   type ShortcutDispatchInput
 } from '../../lib/app-commands/app-command-handlers'
 import { useAppShortcutActions } from './use-app-shortcut-actions'
+import { toggleFindInFilesFromKeyboard } from '../../components/file-actions/find-in-files/find-in-files-command'
 import type { AppChromeLayout } from '../../app-shell/chrome/use-app-chrome-layout'
 import type { FloatingWorkspacePanelState } from '../../components/floating-terminal/workspace/use-floating-workspace-panel'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
@@ -167,6 +168,12 @@ export function useGlobalKeybindings(args: {
         notifyTerminalCapture(actionId, context, state)
 
       const rightSidebarRevealable = canRevealRightSidebar({ activeView, creationLayoutActive })
+
+      if (matchShortcut('sidebar.search.toggle') && toggleFindInFilesFromKeyboard()) {
+        input.preventDefault()
+        notifyCapture('sidebar.search.toggle')
+        return
+      }
 
       if (matchShortcut('sidebar.search.toggle') && rightSidebarRevealable) {
         // Find in Folder uses the selected folder as an include pattern.
