@@ -25,14 +25,15 @@ You do not need to install pnpm. The commands below fetch the right version thro
 ## Install
 
 ```bash
-# 1. Get the code (pick any folder you like)
-git clone --branch team-build https://github.com/SamFriggs111/orca.git ~/orca-team-build
+# 1. Get the code (pick any folder you like).
+#    --depth 1 matters: the full history is over 5 GB, this is about 600 MB.
+git clone --depth 1 --branch team-build https://github.com/SamFriggs111/orca.git ~/orca-team-build
 cd ~/orca-team-build
 
 # 2. Install Node 24
 fnm install 24
 
-# 3. Install dependencies (about a minute; it compiles a few native modules)
+# 3. Install dependencies (about a minute the first time)
 fnm exec --using=24 npx --yes pnpm@12.18.0 install
 ```
 
@@ -43,7 +44,7 @@ cd ~/orca-team-build
 fnm exec --using=24 npx --yes pnpm@12.18.0 dev
 ```
 
-The first start takes a little longer while it builds. Leave the terminal open while you use the app. To quit, close the window or press `Ctrl+C` in the terminal.
+The first start takes about half a minute while it builds. Leave the terminal open while you use the app. To quit, close the window or press `Ctrl+C` in the terminal.
 
 On the first start the profile is empty, so Orca shows its onboarding and you add your projects again. See "Bring your settings across" below if you would rather start from your existing setup.
 
@@ -100,11 +101,14 @@ The preview will not let you edit a file that has unsaved changes in an open tab
 
 ```bash
 cd ~/orca-team-build
-git pull
+git fetch --depth 1 origin team-build
+git reset --hard origin/team-build
 fnm exec --using=24 npx --yes pnpm@12.18.0 install
 ```
 
-Then quit and restart the app. There are no automatic updates. The branch is rebased onto Orca's `main` from time to time, so if `git pull` reports diverged history, run `git fetch && git reset --hard origin/team-build`. That discards any local changes you made in the folder.
+Then quit and restart the app. There are no automatic updates.
+
+`git reset --hard` discards any changes you made inside the folder. It is used here because the branch is occasionally rebuilt on top of Orca's latest `main`, which a plain `git pull` cannot follow.
 
 ## Removing it
 
