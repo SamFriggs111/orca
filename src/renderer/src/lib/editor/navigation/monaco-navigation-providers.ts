@@ -2,7 +2,8 @@ import type * as Monaco from 'monaco-editor'
 import { areSameFilePaths, createTimedLruCache } from './definition-candidate-ranking'
 import {
   resolveGrammarForFile,
-  SUPPORTED_NAVIGATION_MONACO_LANGUAGES
+  NAVIGATION_LANGUAGE_SELECTOR,
+  resolveNavigationLanguageId
 } from './language-grammar-registry'
 import { buildNavigationTargetUri } from './monaco-navigation-context'
 import {
@@ -86,7 +87,7 @@ export function registerExtraNavigationProviders(
   monaco: typeof Monaco,
   deps: RegisterExtraProvidersDeps
 ): Monaco.IDisposable[] {
-  const languages = [...SUPPORTED_NAVIGATION_MONACO_LANGUAGES]
+  const languages = [...NAVIGATION_LANGUAGE_SELECTOR]
 
   const docSymbolDisposable = monaco.languages.registerDocumentSymbolProvider(languages, {
     async provideDocumentSymbols(model, token) {
@@ -153,7 +154,7 @@ export function registerExtraNavigationProviders(
       const ctx = deps.resolveModelNavContext(model)
       const filePath = ctx?.filePath ?? model.uri.path
       const relativePath = ctx?.relativePath ?? model.uri.path
-      const languageId = model.getLanguageId()
+      const languageId = resolveNavigationLanguageId(filePath, model.getLanguageId())
       const grammar = resolveGrammarForFile(relativePath || filePath, languageId)
       if (!grammar) {
         return null

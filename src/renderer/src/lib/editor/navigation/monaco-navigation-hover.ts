@@ -1,7 +1,10 @@
 import type * as Monaco from 'monaco-editor'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { createTimedLruCache } from './definition-candidate-ranking'
-import { SUPPORTED_NAVIGATION_MONACO_LANGUAGES } from './language-grammar-registry'
+import {
+  NAVIGATION_LANGUAGE_SELECTOR,
+  resolveNavigationLanguageId
+} from './language-grammar-registry'
 import { getNavigationModelInstanceId } from './monaco-navigation-preview-models'
 import type { RegisterExtraProvidersDeps } from './monaco-navigation-providers'
 import type { DefinitionSearchHost } from './symbol-definition-resolver'
@@ -13,7 +16,7 @@ export function registerNavigationHover(
   deps: RegisterExtraProvidersDeps,
   standalone: DefinitionSearchHost
 ): Monaco.IDisposable {
-  const languages = [...SUPPORTED_NAVIGATION_MONACO_LANGUAGES]
+  const languages = [...NAVIGATION_LANGUAGE_SELECTOR]
   const cache = createTimedLruCache<Monaco.languages.Hover | null>(32, 5000)
   return monaco.languages.registerHoverProvider(languages, {
     async provideHover(model, position, token) {
@@ -48,7 +51,10 @@ export function registerNavigationHover(
             runtimeEnvironmentId: ctx?.runtimeEnvironmentId,
             filePath: ctx?.filePath ?? model.uri.path,
             relativePath: ctx?.relativePath ?? model.uri.path,
-            languageId: model.getLanguageId(),
+            languageId: resolveNavigationLanguageId(
+              ctx?.filePath ?? model.uri.path,
+              model.getLanguageId()
+            ),
             sourceText: model.getValue(),
             lineText: model.getLineContent(position.lineNumber),
             lineNumber: position.lineNumber,

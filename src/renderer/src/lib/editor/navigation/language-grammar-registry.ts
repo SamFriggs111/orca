@@ -166,6 +166,22 @@ export const SUPPORTED_NAVIGATION_MONACO_LANGUAGES: readonly string[] = Array.fr
   SPEC_BY_MONACO_ID.keys()
 )
 
+/** Language ids plus file patterns: a syntax plugin renames a model's language, not what the file is. */
+export const NAVIGATION_LANGUAGE_SELECTOR: readonly (string | { pattern: string })[] = [
+  ...SUPPORTED_NAVIGATION_MONACO_LANGUAGES,
+  ...Array.from(SPEC_BY_EXTENSION.keys(), (extension) => ({ pattern: `**/*${extension}` }))
+]
+
+/** The language navigation should reason in when a syntax plugin has taken over the model's id. */
+export function resolveNavigationLanguageId(filePath: string, modelLanguageId: string): string {
+  if (SPEC_BY_MONACO_ID.has(modelLanguageId)) {
+    return modelLanguageId
+  }
+  return (
+    SPEC_BY_EXTENSION.get(getFileExtension(filePath) ?? '')?.monacoLanguageIds[0] ?? modelLanguageId
+  )
+}
+
 export function getGrammarSpec(id: TreeSitterGrammarId): GrammarSpec {
   return SPEC_BY_ID.get(id)!
 }

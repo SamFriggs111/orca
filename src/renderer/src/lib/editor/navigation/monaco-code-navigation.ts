@@ -6,7 +6,8 @@ import { areSameFilePaths } from './definition-candidate-ranking'
 import { extractImportSpecifierAtColumn } from './import-path-resolver'
 import {
   resolveGrammarForFile,
-  SUPPORTED_NAVIGATION_MONACO_LANGUAGES
+  NAVIGATION_LANGUAGE_SELECTOR,
+  resolveNavigationLanguageId
 } from './language-grammar-registry'
 import {
   buildNavigationTargetUri,
@@ -131,7 +132,7 @@ export function installMonacoCodeNavigation(monaco: typeof Monaco): () => void {
   })
 
   const definitionDisposable = monaco.languages.registerDefinitionProvider(
-    [...SUPPORTED_NAVIGATION_MONACO_LANGUAGES],
+    [...NAVIGATION_LANGUAGE_SELECTOR],
     {
       async provideDefinition(model, position, token, context?: { isPreview: boolean }) {
         if (token.isCancellationRequested || model.getValueLength() > MAX_PARSE_BYTES) {
@@ -151,7 +152,7 @@ export function installMonacoCodeNavigation(monaco: typeof Monaco): () => void {
           const lineText = model.getLineContent(position.lineNumber)
           const word = model.getWordAtPosition(position)
           const symbolName = word?.word ?? ''
-          const languageId = model.getLanguageId()
+          const languageId = resolveNavigationLanguageId(filePath, model.getLanguageId())
 
           const targets = await resolveSymbolDefinitions(
             {
